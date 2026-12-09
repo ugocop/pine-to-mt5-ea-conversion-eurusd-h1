@@ -280,10 +280,8 @@ def render_all() -> None:
     )
     render_side_by_side(out / "03_pine_vs_mql5_side_by_side.png")
     render_terminal(capture, out / "04_terminal_run_pytest_checks.png")
-    if (ROOT / "docs" / "mt5_metaeditor_compile_log.txt").is_file():
-        render_mt5_compile(out / "07_mt5_metaeditor_compile.png")
-    if (ROOT / "docs" / "validation_status.json").is_file():
-        render_mt5_tester(out / "08_mt5_strategy_tester.png")
+    # 07 and 08 are real window captures of MetaEditor and the MT5 Strategy Tester.
+    # They are not generated here, so this script does not overwrite them.
 
 
 if __name__ == "__main__":

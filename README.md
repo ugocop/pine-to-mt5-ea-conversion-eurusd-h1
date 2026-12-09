@@ -140,7 +140,7 @@ Steps for a person with MetaTrader 5:
 
 ![MetaEditor compile log](docs/screenshots/07_mt5_metaeditor_compile.png)
 
-The image is the MetaEditor command-line compile log drawn as text, not a window capture.
+The image is a capture of the MetaEditor window on Ugo's Mac: the `PineSupertrendEA.mq5` source and the Errors tab after a compile from the GUI (F7), showing "0 errors, 0 warnings". The Navigator and a second open tab of another file were cropped out.
 
 **Tester setup.** Custom symbol `EURUSD_OANDA` (6 digits, 24-hour sessions, fixed 0.8 pip spread) loaded with the 36,860 bars of `data/EURUSD_H1.csv` through `mql5/Scripts/ImportEURUSD_H1.mq5`. Each H1 bar is stored as one M1 bar at the H1 open, so MT5 builds H1 bars with exactly the file's open, high, low and close. EA inputs are `sets/EURUSD_H1.set`. Test period 2019.03.01 to 2024.11.30, deposit 10,000 USD, risk 1% per trade. The EA reads the history before the start date as warm-up, so the tester starts after the first 1,000 bars (the Python reference's first trade is on 2019-03-01 too). The tester reported account leverage 1:500. Reports are in `outputs/mt5/`.
 
@@ -156,7 +156,7 @@ The image is the MetaEditor command-line compile log drawn as text, not a window
 
 ![MT5 Strategy Tester](docs/screenshots/08_mt5_strategy_tester.png)
 
-The image is the MT5 report numbers and MT5's own balance graph for the 1 minute OHLC run, laid out as a card. It is not a window capture.
+The image is a capture of the Strategy Tester panel in the MT5 terminal on Ugo's Mac, Backtest tab, for the 1 minute OHLC run on the custom symbol `EURUSD_OANDA`. The chart, the Navigator and the account area were cropped out.
 
 **Parity against the Python reference.**
 
