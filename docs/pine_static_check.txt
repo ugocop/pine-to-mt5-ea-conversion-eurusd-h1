@@ -1,0 +1,2 @@
+Pine static check: PASS
+This script does not compile Pine and does not talk to TradingView.

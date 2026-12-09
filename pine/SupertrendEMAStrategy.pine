@@ -1,0 +1,88 @@
+//@version=6
+strategy("Supertrend EMA Strategy (EURUSD H1)", overlay=true,
+     initial_capital=10000, default_qty_type=strategy.fixed, default_qty_value=1,
+     commission_type=strategy.commission.cash_per_order, commission_value=0,
+     slippage=5, pyramiding=0, process_orders_on_close=true,
+     calc_on_every_tick=false, margin_long=3.33, margin_short=3.33,
+     max_lines_count=500, max_labels_count=500)
+
+// Client-style strategy: built-in EMA, ATR and Supertrend.
+// The MQL5 port writes those three out because the platform ATR is not Wilder's RMA
+// and there is no built-in Supertrend.
+
+i_ema_len = input.int(200, "EMA length", minval=1, group="Strategy")
+i_st_period = input.int(10, "Supertrend ATR period", minval=1, group="Strategy")
+i_st_factor = input.float(3.0, "Supertrend factor", minval=0.1, step=0.1, group="Strategy")
+i_warmup_bars = input.int(1000, "Warmup bars", minval=1, group="Strategy")
+i_allow_long = input.bool(true, "Allow long", group="Strategy")
+i_allow_short = input.bool(true, "Allow short", group="Strategy")
+i_atr_len = input.int(14, "ATR length", minval=1, group="Risk")
+i_sl_atr = input.float(1.5, "SL ATR multiple", minval=0.1, step=0.1, group="Risk")
+i_rr = input.float(2.0, "Reward to risk", minval=0.1, step=0.1, group="Risk")
+i_risk_percent = input.float(1.0, "Risk percent", minval=0.1, maxval=5, step=0.1, group="Risk")
+i_show_lines = input.bool(true, "Show EMA and Supertrend", group="Visuals")
+
+// PORT:begin ema
+ema = ta.ema(close, i_ema_len)
+// PORT:end ema
+
+// PORT:begin true_range
+atr = ta.atr(i_atr_len)
+// PORT:end true_range
+
+// PORT:begin rma
+atr := ta.atr(i_atr_len)
+// PORT:end rma
+
+// PORT:begin supertrend
+[st_line, st_dir] = ta.supertrend(i_st_factor, i_st_period)
+// PORT:end supertrend
+
+// PORT:begin flip
+flip_up = st_dir < 0 and st_dir[1] > 0
+flip_down = st_dir > 0 and st_dir[1] < 0
+// PORT:end flip
+
+long_signal = false
+short_signal = false
+float sl = na
+float tp = na
+float qty = na
+
+if bar_index >= i_warmup_bars
+    // PORT:begin signal
+    long_signal := flip_up and close > ema and i_allow_long
+    short_signal := flip_down and close < ema and i_allow_short
+    // PORT:end signal
+
+    // PORT:begin sl_tp
+    if long_signal
+        sl := close - i_sl_atr * atr
+        tp := close + i_rr * i_sl_atr * atr
+    if short_signal
+        sl := close + i_sl_atr * atr
+        tp := close - i_rr * i_sl_atr * atr
+    // PORT:end sl_tp
+
+    // PORT:begin sizing
+    qty := math.floor(strategy.equity * i_risk_percent / 100 / (i_sl_atr * atr))
+    // PORT:end sizing
+
+    // PORT:begin flip_exit
+    if flip_down and strategy.position_size > 0
+        strategy.close("Long", comment="flip")
+    if flip_up and strategy.position_size < 0
+        strategy.close("Short", comment="flip")
+    // PORT:end flip_exit
+
+    // PORT:begin entry
+    if long_signal and qty > 0
+        strategy.entry("Long", strategy.long, qty=qty)
+        strategy.exit("Long exit", "Long", stop=sl, limit=tp)
+    if short_signal and qty > 0
+        strategy.entry("Short", strategy.short, qty=qty)
+        strategy.exit("Short exit", "Short", stop=sl, limit=tp)
+    // PORT:end entry
+
+plot(i_show_lines ? ema : na, "EMA", color=color.orange)
+plot(i_show_lines ? st_line : na, "Supertrend", color=st_dir < 0 ? color.teal : color.red)

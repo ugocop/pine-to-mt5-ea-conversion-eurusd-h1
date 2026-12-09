@@ -1,0 +1,15 @@
+InpEmaLen=200
+InpStPeriod=10
+InpStFactor=3.0
+InpAtrLen=14
+InpSlAtr=1.5
+InpRR=2.0
+InpRiskPercent=1.0
+InpWarmupBars=1000
+InpAllowLong=true
+InpAllowShort=true
+InpMagic=20261209
+InpDeviationPoints=10
+InpHistoryBars=3000
+InpLogSignals=false
+InpComment=PineSupertrendEA

@@ -1,0 +1,2 @@
+MQL5 static check: PASS
+This script is not an MQL5 compiler and does not run MetaEditor.

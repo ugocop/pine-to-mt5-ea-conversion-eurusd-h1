@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+venv/
+outputs/EURUSD_H1_mt5_import.csv

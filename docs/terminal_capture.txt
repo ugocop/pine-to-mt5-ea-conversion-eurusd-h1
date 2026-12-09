@@ -1,0 +1,19 @@
+$ python run_reference.py --config config.yaml
+Duplicate timestamps dropped: 0
+Weekday gaps longer than 3 hours: 2
+Loaded /workspace/data/EURUSD_H1.csv: 36860 bars, 2019-01-01 22:00:00 to 2024-11-29 21:00:00 UTC
+Trades: 506 (IS 337, OOS 169)
+Net R: all -2.8244, IS -10.6965, OOS 7.8721
+Wrote trades.csv, signals.csv, summary.json, golden_bars.csv, equity.png, drawdown.png, price_trades.png, report.html
+
+$ pytest -q
+.................                                                        [100%]
+17 passed in 4.26s
+
+$ python tools/check_pine_static.py
+Pine static check: PASS
+This script does not compile Pine and does not talk to TradingView.
+
+$ python tools/check_mql5_static.py
+MQL5 static check: PASS
+This script is not an MQL5 compiler and does not run MetaEditor.
