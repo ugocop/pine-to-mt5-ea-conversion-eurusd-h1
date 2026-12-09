@@ -9,7 +9,7 @@ A Pine v6 Supertrend + EMA strategy, the MetaTrader 5 Expert Advisor that conver
 - MQL5 source split into small includes, a set file, an input map and the same rules in plain language.
 - The Pine v6 `strategy()` file is the stand-in for a client original. PORT comment blocks mark the same ten pieces of logic in the Pine file and in the MQL5 files.
 - Supertrend, Wilder ATR and EMA are written out in MQL5. MT5 has no Supertrend, and `iATR` is a simple average of true range, not Pine `ta.atr`.
-- A differences table (fills, costs, sizing, the intrabar path, history length) and a parity harness. The checks that need TradingView or MetaTrader 5 are listed as not run.
+- A differences table (fills, costs, sizing, the intrabar path, history length) and a parity harness. The Pine file compiles in Pine v6 on TradingView (no errors/warnings). The MetaTrader 5 checks are listed as not run.
 - Python reference: fixed costs, one in-sample / out-of-sample split, no optimisation. The result is reported as calculated, including where it is negative.
 - Offline files only. No broker API, no webhooks, no orders sent anywhere.
 
@@ -127,16 +127,36 @@ Steps for a person with MetaTrader 5:
 | Python pytest | run, 17 passed |
 | Pine static check | run |
 | MQL5 static check | run |
-| TradingView compile | not run |
+| TradingView compile (Pine v6) | done, no errors or warnings |
 | MetaEditor compile | not run |
 | MT5 parity run | not run |
 | MT5 Strategy Tester report | not run |
 
 `tools/check_pine_static.py` and `tools/check_mql5_static.py` are text checks. Neither is a compiler.
 
+## TradingView compile and Strategy Tester
+
+The Pine v6 file `pine/SupertrendEMAStrategy.pine` compiles in Pine v6 on TradingView (no errors/warnings), on OANDA:EURUSD, 1 hour. It is saved as a private script.
+
+![TradingView chart](docs/screenshots/05_tradingview_chart.png)
+
+TradingView Strategy Tester, OANDA:EURUSD 1h, 2025-01-01 to 2026-12-09, 10,000 USD:
+
+| Metric | TradingView Strategy Tester |
+| --- | --- |
+| Closed trades | 147 |
+| Profitable | 27.21% (40 of 147) |
+| Profit factor | 0.674 |
+| Max drawdown | 3,482.23 USD (34.82%) |
+| Total PnL | −3,079.58 USD (−30.80%) |
+
+![TradingView Strategy Tester](docs/screenshots/06_tradingview_strategy_tester.png)
+
+These numbers differ from the Python reference (data 2019-01-01 to 2024-11-29, from the Oanda practice API, mid prices, fixed cost per fill, R-based equity). The TradingView run uses a different data window and feed, TradingView's own fill model, and money-based PnL instead of R. The two are not meant to be compared trade for trade. Neither is a profit claim.
+
 ## Assumptions and limitations
 
-The Pine file has not been compiled in TradingView and the MQL5 files have not been compiled in MetaEditor in this build. Both need a compile check and a run before they are shown to a client as tested.
+The Pine file compiles in Pine v6 on TradingView (no errors/warnings) and was saved as a private script. The MQL5 files have not been compiled in MetaEditor yet. The MetaEditor compile and an MT5 Strategy Tester run are pending, so the EA should not be shown to a client as tested.
 
 Python numbers are not TradingView or MT5 numbers. Spread and slippage are fixed. Prices are mid. Equity is updated in R at 1% per trade. There is no swap. There is no optimisation. The EA was checked here only by the static script, which is not a compiler.
 
