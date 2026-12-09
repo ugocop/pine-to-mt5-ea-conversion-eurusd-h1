@@ -13,6 +13,7 @@ matplotlib.use("Agg")
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
+from matplotlib.lines import Line2D
 
 from reference.config import Config
 from reference.data import Bars
@@ -219,7 +220,8 @@ def write_price_chart(path: Path, bars: Bars, frame: Frame, trades: list[Trade])
             seg_dir = direction
         if direction != seg_dir and seg_x:
             ax.plot(seg_x, seg_y, color="#00897b" if seg_dir < 0 else "#b71c1c", linewidth=1.1)
-            seg_x, seg_y = [], []
+            # carry the previous bar into the new segment so the line has no one-bar gap
+            seg_x, seg_y = [i - 1], [float(frame.st_line[i - 1])]
             seg_dir = direction
         seg_x.append(i)
         seg_y.append(value)
@@ -229,7 +231,6 @@ def write_price_chart(path: Path, bars: Bars, frame: Frame, trades: list[Trade])
             seg_y,
             color="#00897b" if seg_dir < 0 else "#b71c1c",
             linewidth=1.1,
-            label="Supertrend",
         )
     for trade in trades:
         if trade.exit_index < start or trade.signal_index >= end:
@@ -268,7 +269,17 @@ def write_price_chart(path: Path, bars: Bars, frame: Frame, trades: list[Trade])
     title_end = bars.time[end - 1].strftime("%Y-%m-%d")
     ax.set_title(f"EURUSD H1  {title_start} to {title_end}")
     ax.set_ylabel("Price")
-    ax.legend(loc="upper left")
+    # Date labels instead of raw bar indices.
+    ticks = list(range(start, end, 24))
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([bars.time[t].strftime("%m-%d %H:%M") for t in ticks])
+    handles, labels = ax.get_legend_handles_labels()
+    handles += [
+        Line2D([], [], color="#00897b", linewidth=1.1),
+        Line2D([], [], color="#b71c1c", linewidth=1.1),
+    ]
+    labels += ["Supertrend up-trend", "Supertrend down-trend"]
+    ax.legend(handles, labels, loc="upper left")
     ax.grid(True, alpha=0.25)
     fig.tight_layout()
     fig.savefig(path)
