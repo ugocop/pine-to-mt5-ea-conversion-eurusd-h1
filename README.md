@@ -9,7 +9,7 @@ A Pine v6 Supertrend + EMA strategy, the MetaTrader 5 Expert Advisor that conver
 - MQL5 source split into small includes, a set file, an input map and the same rules in plain language.
 - The Pine v6 `strategy()` file is the stand-in for a client original. PORT comment blocks mark the same ten pieces of logic in the Pine file and in the MQL5 files.
 - Supertrend, Wilder ATR and EMA are written out in MQL5. MT5 has no Supertrend, and `iATR` is a simple average of true range, not Pine `ta.atr`.
-- A differences table (fills, costs, sizing, the intrabar path, history length) and a parity harness. The Pine file compiles in Pine v6 on TradingView (no errors/warnings). The MetaTrader 5 checks are listed as not run.
+- A differences table (fills, costs, sizing, the intrabar path, history length) and a parity harness. The Pine file compiles in Pine v6 on TradingView (no errors/warnings). The MQL5 EA compiles in MetaEditor with 0 errors and 0 warnings, and its signals match the Python golden bars in the MT5 Strategy Tester (see below).
 - Python reference: fixed costs, one in-sample / out-of-sample split, no optimisation. The result is reported as calculated, including where it is negative.
 - Offline files only. No broker API, no webhooks, no orders sent anywhere.
 
@@ -34,7 +34,7 @@ Optional: `python run_reference.py --config config.yaml --split 2023-01-01` over
 
 TradingView: open the Pine Editor, paste `pine/SupertrendEMAStrategy.pine`, and add it to a chart. Use EURUSD, 1 hour. The strategy settings are in the `strategy()` header (`initial_capital=10000`, `process_orders_on_close=true`, `slippage=5`, `margin_long=3.33`, `margin_short=3.33`).
 
-MetaTrader 5: copy `mql5/Experts` and `mql5/Include` into the terminal's MQL5 data folder, compile `PineSupertrendEA.mq5` in MetaEditor, and load `sets/EURUSD_H1.set`.
+MetaTrader 5: copy `mql5/Experts` and `mql5/Include` into the terminal's MQL5 data folder (the EA was compiled from `MQL5\Experts\Showcase6\`), compile `PineSupertrendEA.mq5` in MetaEditor, and load `sets/EURUSD_H1.set`. `mql5/Scripts/ImportEURUSD_H1.mq5` builds the custom symbol the tester run below used.
 
 ## Strategy rules
 
@@ -116,7 +116,7 @@ Pine-only: `i_show_lines` true.
 
 Steps for a person with MetaTrader 5:
 
-1. `python tools/export_mt5_import.py` writes `outputs/EURUSD_H1_mt5_import.csv` (tab-separated, header `<DATE> <TIME> <OPEN> <HIGH> <LOW> <CLOSE> <TICKVOL> <VOL> <SPREAD>`, date `YYYY.MM.DD`, time `HH:MM:SS`, volume and spread 0). This follows the layout of MT5's own bar export. The import has not been tested.
+1. `python tools/export_mt5_import.py` writes `outputs/EURUSD_H1_mt5_import.csv` (tab-separated, header `<DATE> <TIME> <OPEN> <HIGH> <LOW> <CLOSE> <TICKVOL> <VOL> <SPREAD>`, date `YYYY.MM.DD`, time `HH:MM:SS`, volume and spread 0). This follows the layout of MT5's own bar export. The script `mql5/Scripts/ImportEURUSD_H1.mq5` reads it and builds the custom symbol (see the MT5 section below).
 2. In MT5: create a custom symbol (for example `EURUSD_OANDA`), import the bars into it, open an H1 chart.
 3. Compile `PineSupertrendEA.mq5` in MetaEditor (target: 0 errors), load `sets/EURUSD_H1.set`, set `InpLogSignals = true`.
 4. Strategy Tester on the custom symbol, H1, model "Open prices only", 2019.01.01 – 2024.11.30, deposit 10,000. This checks indicator and signal parity, not tick-level stop/target behaviour. `OnInit` returns `INIT_FAILED` unless at least `InpWarmupBars + 2` closed bars are already on the symbol, so a history that starts on the first test date can fail until the start is moved forward or the warm-up bars are already imported.
@@ -128,11 +128,43 @@ Steps for a person with MetaTrader 5:
 | Pine static check | run |
 | MQL5 static check | run |
 | TradingView compile (Pine v6) | done, no errors or warnings |
-| MetaEditor compile | not run |
-| MT5 parity run | not run |
-| MT5 Strategy Tester report | not run |
+| MetaEditor compile | done, 0 errors, 0 warnings |
+| MT5 parity run | done, 499 of 500 golden rows compared, 0 mismatches |
+| MT5 Strategy Tester report | done, 506 trades (two models, see below) |
 
 `tools/check_pine_static.py` and `tools/check_mql5_static.py` are text checks. Neither is a compiler.
+
+## MetaEditor compile and MT5 Strategy Tester
+
+**Compile.** `PineSupertrendEA.mq5` compiles in MetaEditor (build 6361) with 0 errors and 0 warnings (log: `docs/mt5_metaeditor_compile_log.txt`). The first compile found 5 errors, all error 293 ("objects are passed by reference only"): `BarValue` structs passed by value in `Indicators.mqh` (`NzValue`, `TrueRange`, `SupertrendUpdate`). The fix adds `&` to those parameters and changes nothing else. The static check script did not catch this, which is the reason it is not a compiler.
+
+![MetaEditor compile log](docs/screenshots/07_mt5_metaeditor_compile.png)
+
+The image is the MetaEditor command-line compile log drawn as text, not a window capture.
+
+**Tester setup.** Custom symbol `EURUSD_OANDA` (6 digits, 24-hour sessions, fixed 0.8 pip spread) loaded with the 36,860 bars of `data/EURUSD_H1.csv` through `mql5/Scripts/ImportEURUSD_H1.mq5`. Each H1 bar is stored as one M1 bar at the H1 open, so MT5 builds H1 bars with exactly the file's open, high, low and close. EA inputs are `sets/EURUSD_H1.set`. Test period 2019.03.01 to 2024.11.30, deposit 10,000 USD, risk 1% per trade. The EA reads the history before the start date as warm-up, so the tester starts after the first 1,000 bars (the Python reference's first trade is on 2019-03-01 too). The tester reported account leverage 1:500. Reports are in `outputs/mt5/`.
+
+| MT5 Strategy Tester | 1 minute OHLC | Open prices only |
+| --- | --- | --- |
+| Total net profit (USD) | -384.13 | -93.43 |
+| Profit factor | 0.99 | 1.00 |
+| Total trades | 506 | 506 |
+| Profit trades | 172 (33.99%) | 173 (34.19%) |
+| Balance drawdown, maximal | 3 863.67 (31.52%) | 3 863.67 (31.52%) |
+| Equity drawdown, maximal | 4 006.82 (32.35%) | 4 006.82 (32.35%) |
+| History quality | 12% | 12% |
+
+![MT5 Strategy Tester](docs/screenshots/08_mt5_strategy_tester.png)
+
+The image is the MT5 report numbers and MT5's own balance graph for the 1 minute OHLC run, laid out as a card. It is not a window capture.
+
+**Parity against the Python reference.**
+
+- Signals: `compare_parity.py` on the Experts journal of the open-prices run, against the 500 golden bars: 499 rows compared, 0 mismatches, PASS (`docs/mt5_parity_compare.txt`). Close, EMA, ATR, Supertrend ATR, Supertrend line, direction, flip, signal, stop and target all agree to the 6 decimals logged. The 500th row (the last bar of the file) is never a closed bar inside the tester, so the EA does not log it.
+- Trades: both runs open 506 trades, as the Python reference does. Entries match on side and bar for 506 of 506. Exit reasons match for 502 of 506 (1 minute OHLC) and 501 of 506 (open prices). The exit falls in the same bar for 460 of 506 in both runs. The rest are mostly one bar apart (17 flip exits and a few stop exits, a bar boundary convention) and four to five target-versus-stop swaps (4 in the 1 minute OHLC run, 5 in open prices) where the intrabar path differs (`docs/mt5_trade_compare_*.txt`, `tools/compare_mt5_trades.py`).
+- Money results differ from the Python reference (net R -2.82, profit factor 0.99, max drawdown 29.53% on the R curve). The MT5 runs use real position sizes in lots, a fixed 0.8 pip spread, MT5's own stop and target fills and compounded equity, so the net profit, the profit factor and the drawdown are not expected to be equal. All three are near break-even or negative. Read this as a conversion check, not as a case for trading the rules.
+
+Limits: one custom symbol built from the Oanda practice-API file, not a broker's feed. "History quality" is low because the ticks are generated from H1 bars. Slippage is not modelled in MT5. The tester did not use real ticks. TradingView and MT5 results on different data are not comparable.
 
 ## TradingView compile and Strategy Tester
 
@@ -156,9 +188,9 @@ These numbers differ from the Python reference (data 2019-01-01 to 2024-11-29, f
 
 ## Assumptions and limitations
 
-The Pine file compiles in Pine v6 on TradingView (no errors/warnings) and was saved as a private script. The MQL5 files have not been compiled in MetaEditor yet. The MetaEditor compile and an MT5 Strategy Tester run are pending, so the EA should not be shown to a client as tested.
+The Pine file compiles in Pine v6 on TradingView (no errors/warnings) and was saved as a private script. The MQL5 files compile in MetaEditor (0 errors, 0 warnings) and ran in the MT5 Strategy Tester on one custom symbol. That is a conversion check on this data, not a validation on a broker's feed or on live ticks.
 
-Python numbers are not TradingView or MT5 numbers. Spread and slippage are fixed. Prices are mid. Equity is updated in R at 1% per trade. There is no swap. There is no optimisation. The EA was checked here only by the static script, which is not a compiler.
+Python numbers are not TradingView or MT5 numbers. Spread and slippage are fixed. Prices are mid. Equity is updated in R at 1% per trade. There is no swap. There is no optimisation. The static scripts are text checks, not compilers. The EA has not been run on a live or demo account.
 
 ## In-sample vs out-of-sample
 

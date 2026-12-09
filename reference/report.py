@@ -288,6 +288,7 @@ def write_price_chart(path: Path, bars: Bars, frame: Frame, trades: list[Trade])
 
 
 def _status_rows(root: Path) -> list[tuple[str, str]]:
+    validation = _validation(root)
     capture = root / "docs" / "terminal_capture.txt"
     pytest_status = "not recorded in this run (run pytest -q)"
     if capture.is_file():
@@ -321,11 +322,60 @@ def _status_rows(root: Path) -> list[tuple[str, str]]:
         ("Python pytest", pytest_status),
         ("Pine static check", static_status(root / "docs" / "pine_static_check.txt", "Pine")),
         ("MQL5 static check", static_status(root / "docs" / "mql5_static_check.txt", "MQL5")),
-        ("TradingView compile", "not run"),
-        ("MetaEditor compile", "not run"),
-        ("MT5 parity run", "not run"),
-        ("MT5 Strategy Tester report", "not run"),
+        ("TradingView compile", validation.get("tradingview_compile", "not run")),
+        ("MetaEditor compile", validation.get("metaeditor_compile", "not run")),
+        ("MT5 parity run", validation.get("mt5_parity", "not run")),
+        ("MT5 Strategy Tester report", validation.get("mt5_tester", "not run")),
     ]
+
+
+def _validation(root: Path) -> dict:
+    """Recorded results of the checks that cannot run in this repo (compile, MT5 tester)."""
+    path = root / "docs" / "validation_status.json"
+    if not path.is_file():
+        return {}
+    import json
+
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _mt5_section(root: Path) -> str:
+    data = _validation(root)
+    runs = data.get("mt5_tester_runs")
+    if not runs:
+        return ""
+    meta = data.get("mt5_tester_meta", {})
+    rows = [
+        ("Total net profit (USD)", "Total Net Profit"),
+        ("Profit factor", "Profit Factor"),
+        ("Total trades", "Total Trades"),
+        ("Profit trades", "Profit Trades (% of total)"),
+        ("Short trades (won %)", "Short Trades (won %)"),
+        ("Long trades (won %)", "Long Trades (won %)"),
+        ("Balance drawdown, maximal", "Balance Drawdown Maximal"),
+        ("Equity drawdown, maximal", "Equity Drawdown Maximal"),
+        ("History quality", "History Quality"),
+    ]
+    names = list(runs)
+    head = "".join(f"<th>{html.escape(n)}</th>" for n in names)
+    body = "".join(
+        "<tr><td>{}</td>{}</tr>".format(
+            html.escape(label),
+            "".join(f"<td>{html.escape(str(runs[n].get(key) or ''))}</td>" for n in names),
+        )
+        for label, key in rows
+    )
+    meta_html = "".join(
+        f"<li>{html.escape(k.capitalize())}: {html.escape(v)}</li>" for k, v in meta.items()
+    )
+    return (
+        "<h2>MetaTrader 5 Strategy Tester</h2>"
+        f"<ul>{meta_html}</ul>"
+        f"<table><tr><th>Metric</th>{head}</tr>{body}</table>"
+        "<p>These are MT5 tester numbers on one custom symbol built from the Oanda file. They are not "
+        "the Python reference numbers (R-based, fixed cost per fill) and not TradingView numbers. "
+        + html.escape(data.get("mt5_trade_match", "")) + " Not a profit claim.</p>"
+    )
 
 
 def _img_data(path: Path) -> str:
@@ -446,6 +496,7 @@ def write_report(
         f"<tr><td>{html.escape(name)}</td><td>{html.escape(value)}</td></tr>"
         for name, value in _status_rows(root)
     )
+    mt5_html = _mt5_section(root)
     images = ""
     for key, title in (
         ("equity", "Equity"),
@@ -493,6 +544,7 @@ pre {{ white-space: pre-wrap; font-family: "Segoe UI", sans-serif; font-size: 0.
 <div class="box">{html.escape(assumptions)}</div>
 <h2>Status of each check</h2>
 <table><tr><th>Check</th><th>Status</th></tr>{status_html}</table>
+{mt5_html}
 <h2>All / IS / OOS</h2>
 <table>
 <tr><th>Metric</th><th>All</th><th>IS</th><th>OOS</th></tr>

@@ -1,7 +1,7 @@
 """Compare an MT5 journal of PARITY lines with outputs/golden_bars.csv.
 
-This build does not run MetaTrader 5. A passing compare here is a format
-and logic check unless the journal really came from the terminal.
+Run it on the Experts log of an MT5 Strategy Tester run with InpLogSignals=true.
+A journal made from the golden file itself only tests the format and the logic.
 """
 
 from __future__ import annotations

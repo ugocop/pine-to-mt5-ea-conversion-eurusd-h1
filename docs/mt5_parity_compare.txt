@@ -1,0 +1,6 @@
+rows compared: 499
+rows missing: 1
+golden rows: 500
+mismatches: 0
+present: 99.8%
+PASS: at least 95% of golden rows are present and none mismatch

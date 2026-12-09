@@ -1,0 +1,47 @@
+{
+  "tradingview_compile": "done, no errors or warnings",
+  "metaeditor_compile": "done, 0 errors, 0 warnings (MetaEditor build 6361)",
+  "mt5_parity": "run, 499 of 500 golden rows compared, 0 mismatches (the last bar is never closed inside the tester)",
+  "mt5_tester": "run, custom symbol EURUSD_OANDA, H1, 2019.03.01 to 2024.11.30, 506 trades",
+  "strip": "MetaEditor 0 errors / 0 warnings  ·  MT5 tester run  ·  parity 0 mismatches",
+  "mt5_tester_meta": {
+    "symbol": "EURUSD_OANDA (custom symbol, 6 digits, bars from data/EURUSD_H1.csv, spread 0.8 pip fixed)",
+    "period": "H1, 2019.03.01 to 2024.11.30 (1,000+ bars before the start are used as warm-up)",
+    "deposit": "10,000 USD, risk 1% per trade, account leverage 1:500 as reported by the tester"
+  },
+  "mt5_tester_runs": {
+    "1 minute OHLC": {
+      "Total Net Profit": "-384.13",
+      "Gross Profit": "33 005.54",
+      "Gross Loss": "-33 389.67",
+      "Profit Factor": "0.99",
+      "Balance Drawdown Maximal": "3 863.67 (31.52%)",
+      "Equity Drawdown Maximal": "4 006.82 (32.35%)",
+      "Total Trades": "506",
+      "Profit Trades (% of total)": "172 (33.99%)",
+      "Short Trades (won %)": "259 (36.29%)",
+      "Long Trades (won %)": "247 (31.58%)",
+      "Bars": "35850",
+      "Ticks": "143400",
+      "History Quality": "12%",
+      "Expected Payoff": "-0.76"
+    },
+    "Open prices only": {
+      "Total Net Profit": "-93.43",
+      "Gross Profit": "33 388.83",
+      "Gross Loss": "-33 482.26",
+      "Profit Factor": "1.00",
+      "Balance Drawdown Maximal": "3 863.67 (31.52%)",
+      "Equity Drawdown Maximal": "4 006.82 (32.35%)",
+      "Total Trades": "506",
+      "Profit Trades (% of total)": "173 (34.19%)",
+      "Short Trades (won %)": "259 (36.29%)",
+      "Long Trades (won %)": "247 (31.98%)",
+      "Bars": "35850",
+      "Ticks": "141889",
+      "History Quality": "12%",
+      "Expected Payoff": "-0.18"
+    }
+  },
+  "mt5_trade_match": "Trade by trade against the Python list (1 minute OHLC run): 506 of 506 entries match on side and bar, 502 of 506 exit reasons match, 460 of 506 exits fall in the same bar."
+}

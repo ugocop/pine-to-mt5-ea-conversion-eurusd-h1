@@ -1,0 +1,5 @@
+python trades: 506  mt5 trades: 506
+entry side+bar match: 506/506
+exit in the same bar: 460/506
+exit reason match: 501/506
+exit same bar and same reason: 459/506

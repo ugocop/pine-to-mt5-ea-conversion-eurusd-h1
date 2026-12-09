@@ -65,7 +65,7 @@ BarValue SomeValue(const double x)
    return v;
   }
 
-double NzValue(const BarValue v)
+double NzValue(const BarValue &v)
   {
    return v.has ? v.value : 0.0;
   }
@@ -111,7 +111,7 @@ void IndicatorInit(IndicatorState &st, const int ema_period, const int atr_perio
   }
 
 // PORT:begin true_range
-double TrueRange(const double high, const double low, const double close, const BarValue prev_close)
+double TrueRange(const double high, const double low, const double close, const BarValue &prev_close)
   {
    double range = high - low;
    if(!prev_close.has)
@@ -164,7 +164,7 @@ void EmaUpdate(IndicatorState &st, const double close)
 
 // PORT:begin supertrend
 void SupertrendUpdate(IndicatorState &st, const double high, const double low, const double close,
-                      const BarValue atr_now, const BarValue atr_prev, const BarValue close_prev)
+                      const BarValue &atr_now, const BarValue &atr_prev, const BarValue &close_prev)
   {
    double src = (high + low) / 2.0;
    BarValue upper_raw = NaValue();

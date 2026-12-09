@@ -45,6 +45,67 @@ def _pytest_count(capture: str) -> str:
     return match.group(1) if match else "?"
 
 
+def _strip_tail() -> str:
+    path = ROOT / "docs" / "validation_status.json"
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8")).get("strip", "")
+    return "compile and MT5 tester not run"
+
+
+def render_mt5_compile(dest: Path) -> None:
+    """The real MetaEditor command-line compile log, drawn like the terminal capture."""
+    log = (ROOT / "docs" / "mt5_metaeditor_compile_log.txt").read_text(encoding="utf-8")
+    keep = [ln for ln in log.splitlines() if ln.strip() and "including C:\\Program Files\\MetaTrader 5\\MQL5\\Include\\Trade" not in ln]
+    short = []
+    for ln in keep:
+        ln = ln.replace("C:\\Program Files\\MetaTrader 5\\MQL5\\Include\\", "Include\\")
+        short.append(ln)
+    lines = ["$ metaeditor64.exe /compile:MQL5\\Experts\\Showcase6\\PineSupertrendEA.mq5 /log"] + short
+    render_terminal("\n".join(lines), dest)
+
+
+def render_mt5_tester(dest: Path) -> None:
+    """MT5 tester numbers from the report plus MT5's own balance graph for the same run."""
+    data = json.loads((ROOT / "docs" / "validation_status.json").read_text(encoding="utf-8"))
+    run = data["mt5_tester_runs"]["1 minute OHLC"]
+    graph = Image.open(ROOT / "outputs" / "mt5" / "mt5_tester_graph_1min_ohlc.png").convert("RGB")
+    width = 1600
+    image = Image.new("RGB", (width, 1000), "#f6f3ec")
+    draw = ImageDraw.Draw(image)
+    draw.text((40, 28), "MetaTrader 5 Strategy Tester, PineSupertrendEA", font=_font(FONT_BOLD, 32), fill="#1c1c1c")
+    sub = "EURUSD_OANDA custom symbol, H1, 2019.03.01 - 2024.11.30, 1 minute OHLC, 10,000 USD, risk 1%"
+    draw.text((40, 78), sub, font=_font(FONT, 20), fill="#444444")
+    rows = [
+        ("Total net profit", f"{run['Total Net Profit']} USD"),
+        ("Profit factor", run["Profit Factor"]),
+        ("Total trades", run["Total Trades"]),
+        ("Profit trades", run["Profit Trades (% of total)"]),
+        ("Balance drawdown, maximal", run["Balance Drawdown Maximal"]),
+        ("Equity drawdown, maximal", run["Equity Drawdown Maximal"]),
+    ]
+    y = 124
+    for label, value in rows:
+        draw.rectangle((40, y, 1560, y + 44), fill="#ffffff", outline="#d9d3c3")
+        draw.text((60, y + 10), label, font=_font(FONT, 21), fill="#1c1c1c")
+        draw.text((700, y + 10), str(value), font=_font(FONT_BOLD, 21), fill="#1c1c1c")
+        y += 48
+    y += 14
+    draw.text((40, y), "Balance, from the MT5 report (trade number on the x axis)", font=_font(FONT_BOLD, 20), fill="#1f4e79")
+    y += 34
+    scale = (width - 80) / graph.width
+    g = graph.resize((width - 80, int(graph.height * scale)))
+    image.paste(g, (40, y))
+    y += g.height + 20
+    note = (
+        "MT5 numbers are on one custom symbol built from the Oanda file, with a fixed 0.8 pip spread. "
+        "They are not the Python reference numbers and not a profit claim. " + data.get("mt5_trade_match", "")
+    )
+    for line in textwrap.wrap(note, width=150):
+        draw.text((40, y), line, font=_font(FONT, 16), fill="#6e6a62")
+        y += 22
+    image.crop((0, 0, width, min(y + 20, 1000))).save(dest)
+
+
 def render_thumbnail(summary: dict, capture: str, dest: Path) -> None:
     image = Image.new("RGB", (1600, 1200), "#f6f3ec")
     draw = ImageDraw.Draw(image)
@@ -101,10 +162,7 @@ def render_thumbnail(summary: dict, capture: str, dest: Path) -> None:
             draw.text((x + 24, y + 16), text, font=cell_font, fill="#1c1c1c")
 
     n = _pytest_count(capture)
-    strip = (
-        f"pytest {n} passed  ·  Pine static pass  ·  MQL5 static pass  ·  "
-        "TradingView / MetaEditor compile not run"
-    )
+    strip = f"pytest {n} passed  ·  Pine v6 compile OK  ·  {_strip_tail()}"
     draw.rectangle((40, 1048, 1560, 1112), fill="#1f4e79")
     strip_font = _font(FONT_BOLD, 20)
     draw.text((60, 1068), strip, font=strip_font, fill="white")
@@ -222,6 +280,10 @@ def render_all() -> None:
     )
     render_side_by_side(out / "03_pine_vs_mql5_side_by_side.png")
     render_terminal(capture, out / "04_terminal_run_pytest_checks.png")
+    if (ROOT / "docs" / "mt5_metaeditor_compile_log.txt").is_file():
+        render_mt5_compile(out / "07_mt5_metaeditor_compile.png")
+    if (ROOT / "docs" / "validation_status.json").is_file():
+        render_mt5_tester(out / "08_mt5_strategy_tester.png")
 
 
 if __name__ == "__main__":
