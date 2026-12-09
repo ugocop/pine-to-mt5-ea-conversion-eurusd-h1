@@ -1,0 +1,23 @@
+# Shared defaults with pine/SupertrendEMAStrategy.pine and the MQL5 inputs.
+ema_len: 200
+st_period: 10
+st_factor: 3.0
+atr_len: 14
+sl_atr: 1.5
+rr: 2.0
+risk_percent: 1.0
+warmup_bars: 1000
+allow_long: true
+allow_short: true
+
+# Python reference only.
+data_path: data/EURUSD_H1.csv
+symbol: EURUSD
+timeframe: H1
+pip_size: 0.0001
+spread_pips: 0.8
+slippage_pips: 0.1
+start_equity: 10000
+split_date: 2023-01-01
+output_dir: outputs
+golden_bars: 500

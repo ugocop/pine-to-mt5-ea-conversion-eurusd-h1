@@ -1,0 +1,105 @@
+{
+  "bars": 36860,
+  "config": {
+    "allow_long": true,
+    "allow_short": true,
+    "atr_len": 14,
+    "cost_per_side": 5e-05,
+    "ema_len": 200,
+    "pip_size": 0.0001,
+    "risk_percent": 1.0,
+    "rr": 2.0,
+    "sl_atr": 1.5,
+    "slippage_pips": 0.1,
+    "spread_pips": 0.8,
+    "st_factor": 3.0,
+    "st_period": 10,
+    "start_equity": 10000.0,
+    "warmup_bars": 1000
+  },
+  "duplicates_dropped": 0,
+  "first_bar": "2019-01-01 22:00:00",
+  "golden_rows": 500,
+  "last_bar": "2024-11-29 21:00:00",
+  "metrics": {
+    "all": {
+      "avg_r": -0.005581900047328039,
+      "exits": {
+        "end_of_data": 0,
+        "flip": 17,
+        "sl": 316,
+        "tp": 173
+      },
+      "final_equity": 9241.685800668554,
+      "longs": 247,
+      "losses": 330,
+      "max_drawdown_pct": 29.527115114842147,
+      "net_r": -2.8244414239479876,
+      "profit_factor": 0.991727111473191,
+      "shorts": 259,
+      "signals": {
+        "filtered_ema": 419,
+        "side_disabled": 0,
+        "traded": 506,
+        "warmup": 25
+      },
+      "trades": 506,
+      "win_rate": 0.34782608695652173,
+      "wins": 176
+    },
+    "is": {
+      "avg_r": -0.03174038073196588,
+      "exits": {
+        "end_of_data": 0,
+        "flip": 13,
+        "sl": 212,
+        "tp": 112
+      },
+      "final_equity": 8694.017146430984,
+      "longs": 166,
+      "losses": 223,
+      "max_drawdown_pct": 27.825526213807013,
+      "net_r": -10.696508306672502,
+      "profit_factor": 0.9533357770933711,
+      "shorts": 171,
+      "signals": {
+        "filtered_ema": 267,
+        "side_disabled": 0,
+        "traded": 337,
+        "warmup": 25
+      },
+      "trades": 337,
+      "win_rate": 0.33827893175074186,
+      "wins": 114
+    },
+    "oos": {
+      "avg_r": 0.04658027741257109,
+      "exits": {
+        "end_of_data": 0,
+        "flip": 4,
+        "sl": 104,
+        "tp": 61
+      },
+      "final_equity": 10629.937398343407,
+      "longs": 81,
+      "losses": 107,
+      "max_drawdown_pct": 22.59457850922392,
+      "net_r": 7.872066882724515,
+      "profit_factor": 1.0701695007693062,
+      "shorts": 88,
+      "signals": {
+        "filtered_ema": 152,
+        "side_disabled": 0,
+        "traded": 169,
+        "warmup": 0
+      },
+      "trades": 169,
+      "win_rate": 0.3668639053254438,
+      "wins": 62
+    }
+  },
+  "split_date": "2023-01-01 00:00:00",
+  "symbol": "EURUSD",
+  "timeframe": "H1",
+  "weekday_gaps_over_3h": 2
+}
